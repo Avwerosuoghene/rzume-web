@@ -4,6 +4,7 @@ import { ActionMenuComponent } from '../../../../components/action-menu/action-m
 import { DocumentItem, ActionMenuItem, ActionType, ACTION_TYPES } from '../../../../core/models';
 import { DocumentHelper } from '../../../../core/helpers';
 import { TruncatePipe } from '../../../../core/pipes/truncate.pipe';
+import { DocumentTypeChipComponent } from '../../../../components/document-type-chip/document-type-chip.component';
 
 export interface UploadedDocument {
   id: string;
@@ -16,7 +17,7 @@ export interface UploadedDocument {
 @Component({
   selector: 'app-document-item',
   standalone: true,
-  imports: [CommonModule, DatePipe, TruncatePipe, ActionMenuComponent],
+  imports: [CommonModule, DatePipe, TruncatePipe, ActionMenuComponent, DocumentTypeChipComponent],
   templateUrl: './document-item.component.html',
   styleUrls: ['./document-item.component.scss']
 })

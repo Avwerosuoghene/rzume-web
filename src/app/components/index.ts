@@ -17,3 +17,4 @@ export * from '../pages/main/profile-management/profile-photo-upload/profile-pho
 export * from '../pages/main/profile-management/tab-navigation/tab-navigation.component';
 export * from './success-modal';
 export * from './confirm-delete-modal';
+export * from './document-type-chip';

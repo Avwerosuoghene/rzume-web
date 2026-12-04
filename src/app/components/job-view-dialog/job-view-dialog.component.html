@@ -66,26 +66,32 @@
       </div>
     }
 
-    <!-- Document Used Section (Conditional) -->
-    @if (jobApplication.resumeFileName || jobApplication.resumeId) {
+    <!-- Documents Used Section (Conditional) -->
+    @if (attachedDocuments.length > 0) {
       <hr class="job-view-section-divider">
       <div class="job-view-section">
-        <h3 class="job-view-section-header">DOCUMENT USED</h3>
+        <h3 class="job-view-section-header">DOCUMENTS USED</h3>
 
-        <div class="job-view-document-card">
-          <div class="job-view-document-icon-container">
-            <img src="/assets/icons/uploaded-document.svg" alt="Document" class="job-view-document-icon" />
-          </div>
-          <div class="job-view-document-info">
-            <p class="job-view-document-name">{{ jobApplication.resumeFileName || 'Resume.pdf' }}</p>
-            <p class="job-view-document-meta">
-              {{ jobApplication.resumeFileType || 'CV/Resume' }}
-              @if (jobApplication.resumeFileSize) {
-                <span> • {{ formatFileSize(jobApplication.resumeFileSize!) }}</span>
-              }
-            </p>
-          </div>
-        </div>
+        <ul class="job-view-document-list">
+          @for (doc of attachedDocuments; track doc.key) {
+            <li class="job-view-document-card">
+              <div class="job-view-document-icon-container">
+                <img src="/assets/icons/uploaded-document.svg" alt="" aria-hidden="true" class="job-view-document-icon" />
+              </div>
+              <div class="job-view-document-info">
+                <p class="job-view-document-name">{{ doc.fileName }}</p>
+                @if (doc.fileType || doc.fileSize) {
+                  <p class="job-view-document-meta">
+                    {{ doc.fileType ? readableFileType(doc.fileType) : '' }}
+                    @if (doc.fileType && doc.fileSize) { <span> • </span> }
+                    @if (doc.fileSize) { <span>{{ formatFileSize(doc.fileSize) }}</span> }
+                  </p>
+                }
+              </div>
+              <app-document-type-chip [documentType]="doc.documentType"></app-document-type-chip>
+            </li>
+          }
+        </ul>
       </div>
     }
 
