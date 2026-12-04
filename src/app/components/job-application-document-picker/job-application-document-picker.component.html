@@ -96,7 +96,7 @@
               {{ view.resume.uploadedAt | date: 'd MMM, yyyy  h:mma' }}
             </span>
           </div>
-          <span class="document-type-label">{{ documentTypeLabel(view.documentType) }}</span>
+          <app-document-type-chip [documentType]="view.documentType"></app-document-type-chip>
           <button
             type="button"
             class="remove-document-btn"

@@ -93,6 +93,22 @@ describe('DocumentHelper', () => {
     });
   });
 
+  describe('getDocumentTypeLabel', () => {
+    it('should map a known document type to its readable label', () => {
+      expect(DocumentHelper.getDocumentTypeLabel('CoverLetter')).toBe('Cover Letter');
+      expect(DocumentHelper.getDocumentTypeLabel('Resume')).toBe('Resume');
+    });
+
+    it('should return the raw value for a type outside the known set', () => {
+      expect(DocumentHelper.getDocumentTypeLabel('Portfolio')).toBe('Portfolio');
+    });
+
+    it('should return an empty string when there is no type', () => {
+      expect(DocumentHelper.getDocumentTypeLabel(null)).toBe('');
+      expect(DocumentHelper.getDocumentTypeLabel(undefined)).toBe('');
+    });
+  });
+
   describe('getDocumentIcon', () => {
     it('should return the pdf icon for a pdf mime type', () => {
       expect(DocumentHelper.getDocumentIcon('application/pdf')).toBe('/assets/icons/pdf-icon.svg');

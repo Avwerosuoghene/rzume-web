@@ -219,20 +219,6 @@
   color: $gray;
 }
 
-// The document's type is inherent to the uploaded document itself (set at upload time), not
-// something chosen per application — a small styled label, not an editable control.
-.document-type-label {
-  @include font-caption;
-  font-size: $font-size-sm;
-  font-weight: $font-weight-medium;
-  color: $rzume-blue;
-  background-color: rgba(62, 127, 255, 0.1);
-  padding: $spacing-1 $spacing-2;
-  border-radius: $border-radius-sm;
-  flex-shrink: 0;
-  white-space: nowrap;
-}
-
 .remove-document-btn {
   background: none;
   border: none;

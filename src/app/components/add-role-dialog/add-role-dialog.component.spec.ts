@@ -30,7 +30,8 @@ describe('AddRoleDialogComponent', () => {
     fileName: 'my-resume.pdf',
     uploadedAt: new Date('2026-01-01'),
     url: 'http://example.com/resume.pdf',
-    fileType: 'application/pdf'
+    fileType: 'application/pdf',
+    documentType: 'Resume'
   };
 
   const mockResume2: Resume = {
@@ -38,7 +39,8 @@ describe('AddRoleDialogComponent', () => {
     fileName: 'cover-letter.pdf',
     uploadedAt: new Date('2026-01-02'),
     url: 'http://example.com/cover.pdf',
-    fileType: 'application/pdf'
+    fileType: 'application/pdf',
+    documentType: 'CoverLetter'
   };
 
   const mockIndustries: Industry[] = [
@@ -56,6 +58,13 @@ describe('AddRoleDialogComponent', () => {
     createdAt: new Date(),
     updatedAt: new Date()
   };
+
+  // Same type chip as the Add Job Application dialog's selected-document cards.
+  function selectedCardTypes(): string[] {
+    fixture.detectChanges();
+    const cards: HTMLElement[] = Array.from(fixture.nativeElement.querySelectorAll('.selected-documents .document-card'));
+    return cards.map(card => card.querySelector('.document-type-label')?.textContent?.trim() ?? '');
+  }
 
   function setupComponent(dialogData: AddRoleDialogData) {
     dialogRefSpy = jasmine.createSpyObj('MatDialogRef', ['close']);
@@ -162,6 +171,19 @@ describe('AddRoleDialogComponent', () => {
 
         expect(component.selectedDocuments.length).toBe(3);
         expect(component.isDocumentSelected('res-3')).toBe(true);
+      });
+
+      it('should show each selected document\'s type chip on its card', () => {
+        component.toggleDocument(mockResume);
+        component.toggleDocument(mockResume2);
+
+        expect(selectedCardTypes()).toEqual(['Resume', 'Cover Letter']);
+      });
+
+      it('should show no type chip for a selected document that has no type', () => {
+        component.toggleDocument({ ...mockResume, id: 'res-untyped', documentType: null });
+
+        expect(selectedCardTypes()).toEqual(['']);
       });
 
       it('should remove a document by index', () => {
@@ -365,6 +387,10 @@ describe('AddRoleDialogComponent', () => {
 
     it('should pre-select the role\'s currently-attached documents once resumes load', () => {
       expect(component.selectedDocuments).toEqual([mockResume]);
+    });
+
+    it('should show the type chip on the role\'s pre-selected document cards', () => {
+      expect(selectedCardTypes()).toEqual(['Resume']);
     });
 
     it('should use "Edit Role" as the dialog title', () => {

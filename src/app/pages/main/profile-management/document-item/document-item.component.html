@@ -14,6 +14,8 @@
   </div>
 
   <div class="document-actions">
+    <app-document-type-chip [documentType]="document.documentType"></app-document-type-chip>
+
     @if (actionsVariant === 'icons') {
       <div class="desktop-actions">
         <app-action-menu [actions]="documentActions" variant="icons"></app-action-menu>

@@ -78,6 +78,26 @@ describe('DocumentItemComponent', () => {
     });
   });
 
+  // Shown in the Documents tab and in each role-card's document list — the same chip as the
+  // Add Job Application dialog's selected-document card.
+  describe('document type chip', () => {
+    it('should show the document type label when the document has a type', () => {
+      component.document = { ...mockDocument, documentType: 'CoverLetter' };
+      fixture.detectChanges();
+
+      const chip: HTMLElement = fixture.nativeElement.querySelector('app-document-type-chip .document-type-label');
+      expect(chip).toBeTruthy();
+      expect(chip.textContent!.trim()).toBe('Cover Letter');
+    });
+
+    it('should show no type chip when the document has no type', () => {
+      component.document = { ...mockDocument, documentType: null };
+      fixture.detectChanges();
+
+      expect(fixture.nativeElement.querySelector('.document-type-label')).toBeNull();
+    });
+  });
+
   it('should emit the document id on edit', () => {
     const spy = jasmine.createSpy('edit');
     component.edit.subscribe(spy);

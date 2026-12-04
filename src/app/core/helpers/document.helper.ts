@@ -1,5 +1,6 @@
 import { MIME_TYPE_MAP, DEFAULT_CV_UPLOAD_LIMIT, SubscriptionFeatureKeys } from "../models";
 import { Resume } from "../models/interface/profile.models";
+import { DOCUMENT_TYPE_LABELS, DocumentType } from "../models/constants/profile.constants";
 import { SubscriptionFeatureHelper } from "./subscription-feature.helper";
 
 
@@ -59,6 +60,12 @@ export class DocumentHelper {
     }
     
     return '/assets/icons/pdf-icon.svg';
+  }
+
+  // Unknown types fall back to the raw value: the API accepts any string <=50 chars as a type.
+  static getDocumentTypeLabel(documentType?: string | null): string {
+    if (!documentType) return '';
+    return DOCUMENT_TYPE_LABELS[documentType as DocumentType] ?? documentType;
   }
 
   static findResumeById(resumes: Resume[], resumeId: string): Resume | undefined {

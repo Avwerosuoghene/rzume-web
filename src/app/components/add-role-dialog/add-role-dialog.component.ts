@@ -8,6 +8,7 @@ import { Subject, takeUntil } from 'rxjs';
 import { AngularMaterialModules } from '../../core/modules/material-modules';
 import { CoreModules } from '../../core/modules/core-modules';
 import { FormInputComponent } from '../form-input/form-input.component';
+import { DocumentTypeChipComponent } from '../document-type-chip/document-type-chip.component';
 import { DocumentHelperService } from '../../core/services/document-helper.service';
 import { IndustryService } from '../../core/services/industry.service';
 import { DocumentHelper, FormInputConfigHelper } from '../../core/helpers';
@@ -28,7 +29,8 @@ import { ROLE_DIALOG_CONFIG, ROLE_VALIDATION } from '../../core/models/constants
     CoreModules,
     AngularMaterialModules,
     FormInputComponent,
-    OverlayModule
+    OverlayModule,
+    DocumentTypeChipComponent
   ],
   templateUrl: './add-role-dialog.component.html',
   styleUrl: './add-role-dialog.component.scss',

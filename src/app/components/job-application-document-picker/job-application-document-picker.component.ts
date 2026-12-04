@@ -5,7 +5,8 @@ import { ConnectedPosition, OverlayModule } from '@angular/cdk/overlay';
 import { AngularMaterialModules } from '../../core/modules';
 import { Resume } from '../../core/models/interface/profile.models';
 import { JobApplicationDocumentRequestItem } from '../../core/models/interface/job-application.models';
-import { DOCUMENT_TYPES, DOCUMENT_TYPE_LABELS, DocumentType } from '../../core/models/constants/profile.constants';
+import { DOCUMENT_TYPES } from '../../core/models/constants/profile.constants';
+import { DocumentTypeChipComponent } from '../document-type-chip/document-type-chip.component';
 import { DocumentHelper } from '../../core/helpers';
 
 export interface JobApplicationDocumentView {
@@ -16,7 +17,7 @@ export interface JobApplicationDocumentView {
 @Component({
   selector: 'app-job-application-document-picker',
   standalone: true,
-  imports: [CommonModule, FormsModule, AngularMaterialModules, OverlayModule],
+  imports: [CommonModule, FormsModule, AngularMaterialModules, OverlayModule, DocumentTypeChipComponent],
   templateUrl: './job-application-document-picker.component.html',
   styleUrls: ['./job-application-document-picker.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -101,10 +102,6 @@ export class JobApplicationDocumentPickerComponent {
     }
     this.documentsChange.emit(this.entries);
     this.cdr.markForCheck();
-  }
-
-  documentTypeLabel(documentType: string): string {
-    return DOCUMENT_TYPE_LABELS[documentType as DocumentType] ?? documentType;
   }
 
   removeDocument(resumeId: string): void {
