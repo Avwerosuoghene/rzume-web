@@ -50,9 +50,7 @@ export class JobViewDialogComponent {
     this.dialogRef.close();
     this.dialogHelperService.openEditApplicationDialog(
       this.jobApplication,
-      () => {
-        // Reload handled by dashboard's existing callback
-      }
+      () => this.viewJobDialogData.onEditSuccess?.()
     );
   }
 

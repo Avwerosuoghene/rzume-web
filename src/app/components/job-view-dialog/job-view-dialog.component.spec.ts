@@ -160,3 +160,46 @@ describe('JobViewDialogComponent', () => {
     });
   });
 });
+
+// Separate TestBed: these tests need dialog data carrying an onEditSuccess callback, which the
+// suite above deliberately doesn't provide.
+describe('JobViewDialogComponent – editing from the view dialog', () => {
+  let component: JobViewDialogComponent;
+  let mockDialogHelper: jasmine.SpyObj<DialogHelperService>;
+  let onEditSuccess: jasmine.Spy;
+
+  const jobApplication: JobApplicationItem = {
+    id: '1',
+    companyName: 'Test Company',
+    position: 'Software Engineer',
+    status: ApplicationStatus.Applied
+  };
+
+  beforeEach(async () => {
+    onEditSuccess = jasmine.createSpy('onEditSuccess');
+
+    await TestBed.configureTestingModule({
+      imports: [JobViewDialogComponent, NoopAnimationsModule],
+      providers: [
+        { provide: MAT_DIALOG_DATA, useValue: { jobApplication, onEditSuccess } },
+        { provide: MatDialogRef, useValue: jasmine.createSpyObj('MatDialogRef', ['close']) },
+        { provide: DialogHelperService, useValue: jasmine.createSpyObj('DialogHelperService', ['openEditApplicationDialog']) }
+      ]
+    }).compileComponents();
+
+    mockDialogHelper = TestBed.inject(DialogHelperService) as jasmine.SpyObj<DialogHelperService>;
+    const fixture = TestBed.createComponent(JobViewDialogComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  it('should run the caller\'s onEditSuccess after an edit started from the view dialog succeeds, so the list reloads', () => {
+    component.editJobApplication();
+
+    expect(mockDialogHelper.openEditApplicationDialog).toHaveBeenCalledWith(jobApplication, jasmine.any(Function));
+    const onSuccessPassedToEdit = mockDialogHelper.openEditApplicationDialog.calls.mostRecent().args[1];
+    onSuccessPassedToEdit();
+
+    expect(onEditSuccess).toHaveBeenCalled();
+  });
+});

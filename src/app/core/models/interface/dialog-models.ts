@@ -23,6 +23,9 @@ export interface PolicyDialogData {
 
 export interface ViewJobDialogData {
   jobApplication: JobApplicationItem;
+  // Runs after an edit started from inside the view dialog succeeds, so the opener can refresh
+  // the data it passed in — otherwise the next View/Edit reopens the pre-edit snapshot.
+  onEditSuccess?: () => void;
 }
 
 export interface AddRoleDialogData {
