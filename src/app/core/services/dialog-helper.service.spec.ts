@@ -432,6 +432,18 @@ describe('DialogHelperService', () => {
       expect(dialogSpy.open).toHaveBeenCalled();
     });
 
+    it('should pass onEditSuccess through to the job view dialog data so an edit made from it can reload the opener', () => {
+      dialogSpy.open.and.returnValue(jasmine.createSpyObj('MatDialogRef', ['afterClosed']));
+      const job = { id: '1' } as JobApplicationItem;
+      const onEditSuccess = jasmine.createSpy('onEditSuccess');
+
+      service.openViewJobDialog(job, onEditSuccess);
+
+      expect(dialogSpy.open).toHaveBeenCalledWith(jasmine.any(Function), jasmine.objectContaining({
+        data: { jobApplication: job, onEditSuccess }
+      }));
+    });
+
     it('should open the policy dialog with title and content', () => {
       dialogSpy.open.and.returnValue(jasmine.createSpyObj('MatDialogRef', ['afterClosed']));
       service.openPolicyDialog('Privacy Policy', 'content');

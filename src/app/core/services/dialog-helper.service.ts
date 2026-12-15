@@ -179,8 +179,8 @@ export class DialogHelperService {
     );
   }
 
-  openViewJobDialog(jobData: JobApplicationItem): void {
-    const dialogData: ViewJobDialogData = { jobApplication: jobData };
+  openViewJobDialog(jobData: JobApplicationItem, onEditSuccess?: () => void): void {
+    const dialogData: ViewJobDialogData = { jobApplication: jobData, onEditSuccess };
 
     const dialogConfig = {
       data: dialogData,

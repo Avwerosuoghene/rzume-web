@@ -229,7 +229,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
   }
 
   viewJobApplication(jobData: JobApplicationItem): void {
-    this.dialogHelperService.openViewJobDialog(jobData);
+    this.dialogHelperService.openViewJobDialog(jobData, () => this.reloadDashboardData());
   }
 
   handleStatusUpdate(updateData: { item: JobApplicationItem }): void {

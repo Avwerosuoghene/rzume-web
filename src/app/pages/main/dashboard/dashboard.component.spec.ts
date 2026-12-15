@@ -11,6 +11,8 @@ import { SearchStateService } from '../../../core/services/search-state.service'
 import { DialogHelperService } from '../../../core/services/dialog-helper.service';
 import { JobApplicationItem, JobApplicationFilter } from '../../../core/models/interface/job-application.models';
 import { ApplicationStatus } from '../../../core/models/enums/shared.enums';
+import { AnalyticsService } from '../../../core/services/analytics/analytics.service';
+import { DocumentHelperService } from '../../../core/services/document-helper.service';
 
 describe('DashboardComponent', () => {
   let component: DashboardComponent;
@@ -85,6 +87,7 @@ describe('DashboardComponent', () => {
     const dialogHelperServiceSpy = jasmine.createSpyObj('DialogHelperService', [
       'openAddApplicationDialog',
       'openEditApplicationDialog',
+      'openViewJobDialog',
       'updateApplication'
     ]);
 
@@ -109,7 +112,11 @@ describe('DashboardComponent', () => {
         { provide: JobApplicationStateService, useValue: jobApplicationStateServiceSpy },
         { provide: ScreenManagerService, useValue: screenManagerServiceSpy },
         { provide: SearchStateService, useValue: searchStateServiceSpy },
-        { provide: DialogHelperService, useValue: dialogHelperServiceSpy }
+        { provide: DialogHelperService, useValue: dialogHelperServiceSpy },
+        // Abstract class with no default provider: ngOnInit tracks DASHBOARD_PAGE_LOADED.
+        { provide: AnalyticsService, useValue: jasmine.createSpyObj('AnalyticsService', ['track']) },
+        // The real one fetches resumes over HTTP via ApiService, which throws "Config not loaded" in tests.
+        { provide: DocumentHelperService, useValue: jasmine.createSpyObj('DocumentHelperService', ['fetchResumes'], { resumes$: of([]) }) }
       ]
     }).compileComponents();
 
@@ -317,6 +324,21 @@ describe('DashboardComponent', () => {
     component.updateJobApplication(jobData);
 
     expect(mockDialogHelperService.openEditApplicationDialog).toHaveBeenCalledWith(jobData, jasmine.any(Function));
+  });
+
+  it('should give the view dialog a callback that reloads the dashboard when an application is edited from it', () => {
+    const jobData = mockJobApplications[0];
+    spyOn(component, 'reloadDashboardData');
+
+    component.viewJobApplication(jobData);
+
+    expect(mockDialogHelperService.openViewJobDialog).toHaveBeenCalled();
+    const [passedJob, onEditSuccess] = mockDialogHelperService.openViewJobDialog.calls.mostRecent().args as unknown[];
+    expect(passedJob).toBe(jobData);
+    expect(onEditSuccess).toEqual(jasmine.any(Function));
+
+    (onEditSuccess as () => void)();
+    expect(component.reloadDashboardData).toHaveBeenCalled();
   });
 
   it('should cleanup subscriptions on destroy', () => {
