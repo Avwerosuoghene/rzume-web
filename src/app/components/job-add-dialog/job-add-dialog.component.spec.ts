@@ -14,6 +14,8 @@ import { DialogCloseStatus } from '../../core/models/enums/dialog.enums';
 import { ApplicationStatus } from '../../core/models/enums/shared.enums';
 import { DOCUMENT_TYPES } from '../../core/models/constants/profile.constants';
 import { APIResponse } from '../../core/models';
+import { By } from '@angular/platform-browser';
+import { JobApplicationDocumentPickerComponent } from '../job-application-document-picker/job-application-document-picker.component';
 
 describe('JobAddDialogComponent', () => {
   let component: JobAddDialogComponent;
@@ -270,6 +272,96 @@ describe('JobAddDialogComponent', () => {
 
       const closeArg = mockDialogRef.close.calls.mostRecent().args[0] as { data: JobApplicationFormValue };
       expect(closeArg.data.id).toBe('app-1');
+    });
+  });
+
+  describe('selected documents stay within the selected role (bug: switching role kept the previous role\'s documents)', () => {
+    // Shares resume-2 (the cover letter) with role1; resume-3 is only in role2.
+    const role2: Role = {
+      id: 'role-2',
+      title: 'Platform Engineer',
+      industryName: 'Technology',
+      documents: [
+        { id: 'rd-3', resumeId: 'resume-2', fileName: 'cover.pdf', fileSize: 100, fileType: 'application/pdf', documentType: DOCUMENT_TYPES.COVER_LETTER, documentUrl: 'http://x/cover.pdf', uploadedAt: new Date() },
+        { id: 'rd-4', resumeId: 'resume-3', fileName: 'platform-cv.pdf', fileSize: 100, fileType: 'application/pdf', documentType: DOCUMENT_TYPES.RESUME, documentUrl: 'http://x/platform-cv.pdf', uploadedAt: new Date() }
+      ],
+      createdAt: new Date(),
+      updatedAt: new Date()
+    };
+
+    const submittedDocumentIds = (): string[] => {
+      component.addApplication();
+      const closeArg = mockDialogRef.close.calls.mostRecent().args[0] as { data: JobApplicationFormValue };
+      return closeArg.data.documents.map(d => d.resumeId);
+    };
+
+    const pickerTriggerText = (): string =>
+      (fixture.nativeElement.querySelector('app-job-application-document-picker .trigger-text') as HTMLElement).textContent!.trim();
+
+    describe('when the user switches role', () => {
+      beforeEach(() => {
+        setupComponent({ isEditing: false, jobApplicationData: null });
+        roleStateService.setRoles([role1, role2]);
+        fixture.detectChanges();
+
+        component.applicationFormGroup.get('roleId')?.setValue('role-1');
+        fixture.detectChanges();
+        // Pick both of role1's documents through the picker itself, as a user would.
+        const picker = fixture.debugElement.query(By.directive(JobApplicationDocumentPickerComponent))
+          .componentInstance as JobApplicationDocumentPickerComponent;
+        picker.availableResumes.forEach(resume => picker.toggle(resume));
+        fixture.detectChanges();
+        expect(pickerTriggerText()).toBe('2 documents selected');
+
+        component.applicationFormGroup.get('roleId')?.setValue('role-2');
+        fixture.detectChanges();
+      });
+
+      it('should keep the selected documents the new role also has and drop the ones it does not', () => {
+        expect(component.documents).toEqual([{ resumeId: 'resume-2', documentType: DOCUMENT_TYPES.COVER_LETTER }]);
+      });
+
+      it('should submit only documents that belong to the new role', () => {
+        expect(submittedDocumentIds()).toEqual(['resume-2']);
+      });
+
+      it('should reset the document picker to the kept selection, so its count matches what will be saved', () => {
+        expect(pickerTriggerText()).toBe('1 document selected');
+      });
+    });
+
+    describe('when editing an application whose saved documents are no longer all in its role', () => {
+      const jobData: JobApplicationItem = {
+        id: 'app-1',
+        position: 'Backend Engineer',
+        companyName: 'Acme',
+        roleId: 'role-1',
+        resumeId: 'resume-1',
+        otherDocuments: [{
+          id: 'doc-9', resumeId: 'resume-9', documentType: 'Certificate',
+          fileName: 'removed-from-role.pdf', fileType: 'application/pdf', fileSize: 100,
+          uploadedAt: new Date(), documentUrl: 'http://x/removed.pdf'
+        }],
+        status: ApplicationStatus.Applied
+      };
+
+      beforeEach(() => {
+        setupComponent({ isEditing: true, jobApplicationData: jobData });
+      });
+
+      it('should drop the documents that are not in the role once the role\'s documents are known', () => {
+        roleStateService.setRoles([role1]);
+        fixture.detectChanges();
+
+        expect(component.documents).toEqual([{ resumeId: 'resume-1', documentType: DOCUMENT_TYPES.RESUME }]);
+        expect(submittedDocumentIds()).toEqual(['resume-1']);
+      });
+
+      it('should NOT drop any saved document while roles are still loading and the role\'s documents are unknown', () => {
+        fixture.detectChanges();
+
+        expect(component.documents.map(d => d.resumeId)).toEqual(['resume-1', 'resume-9']);
+      });
     });
   });
 
