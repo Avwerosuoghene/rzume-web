@@ -139,10 +139,26 @@ export class JobAddDialogComponent implements OnInit, OnDestroy {
     const role = this.roles.find(r => r.id === roleId);
     if (!role) return;
 
+    this.restrictDocumentsToRole(role);
+
     const positionControl = this.applicationFormGroup.get('position');
     if (!positionControl?.value) {
       positionControl?.patchValue(role.title);
     }
+  }
+
+  // A document can only be attached through the selected role, so drop any selection the role
+  // doesn't have: on a role switch (shared documents are kept), and in edit mode once roles load
+  // (saved documents later removed from the role are detached). Runs only once the role is
+  // found, so an empty roles list while loading never wipes the saved selection.
+  private restrictDocumentsToRole(role: Role): void {
+    const roleResumeIds = new Set(role.documents.map(document => document.resumeId));
+    const kept = this.documents.filter(document => roleResumeIds.has(document.resumeId));
+    if (kept.length === this.documents.length) return;
+
+    this.documents = kept;
+    // The picker re-seeds its selection whenever this input gets a new array.
+    this.preSuggestedDocuments = kept;
   }
 
   onDocumentsChange(documents: JobApplicationDocumentRequestItem[]): void {
